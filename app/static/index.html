@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CapacitaIA</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ── Auth ──────────────────────────────────────────────────────────────── -->
+<div id="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-mark">🌱</div>
+      <div class="brand">Capacita<span>IA</span></div>
+      <div class="tagline">Tu conocimiento, en buenas manos</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login">Iniciar sesión</button>
+      <button class="auth-tab" id="tab-reg">Crear cuenta</button>
+    </div>
+
+    <!-- Login -->
+    <div id="form-login">
+      <label class="form-label">Usuario</label>
+      <input class="form-input" id="un" autocomplete="username" placeholder="tu_usuario">
+      <label class="form-label">Contraseña</label>
+      <input class="form-input" id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+      <button class="btn-primary" id="lbtn">Entrar</button>
+      <div class="auth-err" id="lerr"></div>
+    </div>
+
+    <!-- Registro -->
+    <div id="form-reg" class="hide">
+      <div class="form-row">
+        <div>
+          <label class="form-label">Nombre completo</label>
+          <input class="form-input" id="rn" placeholder="Ana Torres">
+        </div>
+        <div>
+          <label class="form-label">Usuario</label>
+          <input class="form-input" id="run" placeholder="ana.torres">
+        </div>
+      </div>
+      <label class="form-label">Correo electrónico</label>
+      <input class="form-input" id="rem" type="email" placeholder="ana@empresa.com">
+      <div class="form-row">
+        <div>
+          <label class="form-label">Área</label>
+          <input class="form-input" id="rar" placeholder="Administración">
+        </div>
+        <div>
+          <label class="form-label">Rol</label>
+          <select class="form-input" id="rrol">
+            <option value="empleado">Empleado</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+      </div>
+      <label class="form-label">Contraseña</label>
+      <input class="form-input" id="rpw" type="password" placeholder="Mínimo 6 caracteres">
+      <button class="btn-primary" id="rbtn">Crear cuenta</button>
+      <div class="auth-err" id="rerr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── App ───────────────────────────────────────────────────────────────── -->
+<div id="app" class="hide">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="mark">🌱</div>
+      <div class="name">Capacita<span>IA</span></div>
+    </div>
+    <div class="sidebar-tagline">Tu conocimiento, en buenas manos</div>
+
+    <nav class="sidebar-nav" id="nav">
+      <!-- Nav items injected by JS based on role -->
+    </nav>
+
+    <div class="sidebar-user" id="side-user">
+      <div class="user-avatar" id="side-avatar">?</div>
+      <div>
+        <div class="uname" id="side-name">—</div>
+        <div class="urole" id="side-role">—</div>
+      </div>
+    </div>
+    <button class="btn-logout" id="out">⎋ Cerrar sesión</button>
+  </aside>
+
+  <!-- Content -->
+  <div class="main-content">
+    <div id="header-area"></div>
+    <div class="page-body" id="main"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
