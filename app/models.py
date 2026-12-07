@@ -36,6 +36,8 @@ class CursoModel(Base):
     documento_mongo_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     usuario_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id", ondelete="SET NULL"))
     publicado: Mapped[bool] = mapped_column(Boolean, default=False)
+    area_destino: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    intentos_max: Mapped[int] = mapped_column(default=0)  # 0 = ilimitado
     creado: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=ahora)
 
     modulos: Mapped[list["ModuloModel"]] = relationship(

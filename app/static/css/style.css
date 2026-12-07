@@ -1,4 +1,5 @@
 /* CapacitaIA – Design System */
+
 :root {
   --green-dark: #1a3a2a;
   --green-mid: #2d5a3d;
@@ -24,6 +25,41 @@
   --radius: 14px;
   --radius-sm: 8px;
 }
+
+/* ── Modo oscuro (DEBE ir después de :root para sobrescribir variables) ──────── */
+[data-theme="dark"] {
+  --green-dark: #0d1f14;
+  --green-mid: #1a3a2a;
+  --green-side: #0f2318;
+  --green-pri: #4caf50;
+  --green-light: #1a2e1c;
+  --green-bg: #121f15;
+  --accent: #66bb6a;
+  --white: #1e2d22;
+  --gray-100: #1a2820;
+  --gray-200: #223028;
+  --gray-400: #4a6353;
+  --gray-600: #7a9e82;
+  --gray-800: #b2d4b8;
+  --text: #e0f0e3;
+  --text-soft: #7aab84;
+  --bd: rgba(255,255,255,.08);
+  --shadow: 0 2px 12px rgba(0,0,0,.3);
+  --danger: #ef5350;
+  --warning: #ffb74d;
+  --warning-bg: #1a1500;
+}
+[data-theme="dark"] body { background: var(--green-bg); color: var(--text); }
+[data-theme="dark"] .auth-card,
+[data-theme="dark"] .card,
+[data-theme="dark"] .kpi-card,
+[data-theme="dark"] .main-header { background: var(--white); border-color: var(--bd); }
+[data-theme="dark"] #toast { background: #2d5a3d; }
+[data-theme="dark"] .form-input { background: var(--gray-100); border-color: var(--gray-200); color: var(--text); }
+[data-theme="dark"] .form-input:focus { background: #223028; }
+[data-theme="dark"] .btn-outline { border-color: var(--bd); color: var(--text); }
+[data-theme="dark"] table thead tr { background: var(--gray-100) !important; }
+[data-theme="dark"] .module-item { background: var(--gray-100); border-color: var(--bd); }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; font-size: 15px; }
@@ -119,6 +155,16 @@ h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
 }
 .form-input:focus { border-color: var(--green-pri); background: var(--white); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 40px; }
+.pw-eye {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: var(--text-soft);
+  display: flex; align-items: center; padding: 4px;
+}
+.pw-eye svg { width: 18px; height: 18px; }
+.auth-links { text-align: center; margin-top: 10px; font-size: 13px; }
+.auth-links a { color: var(--green-dark); cursor: pointer; text-decoration: underline; }
 .btn-primary {
   width: 100%;
   background: var(--green-dark);
@@ -140,6 +186,58 @@ h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
   margin-top: 10px;
   text-align: center;
 }
+
+/* ── Checklist de contraseña segura ───────────────────────────────────────── */
+.pw-checklist {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: var(--gray-100);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 5px;
+}
+.pw-checklist li {
+  font-size: 12px;
+  color: var(--text-soft);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: color .2s;
+}
+.pw-checklist li.ok { color: var(--green-pri); font-weight: 600; }
+.pw-checklist .pw-dot {
+  width: 15px;
+  text-align: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* ── Tabs de sección (Usuarios/Administradores) ───────────────────────────── */
+.section-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--gray-100);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  margin-bottom: 16px;
+  width: fit-content;
+}
+.section-tab {
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  padding: 8px 18px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gray-600);
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.section-tab.active { background: var(--white); color: var(--green-dark); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 
 /* ── App shell ─────────────────────────────────────────────────────────────── */
 #app { display: flex; height: 100vh; overflow: hidden; }
@@ -314,6 +412,68 @@ h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
 .progress-bar.purple { background: #8e24aa; }
 
 /* ── Curso card ────────────────────────────────────────────────────────────── */
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+.course-card-v {
+  background: var(--white);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow .2s;
+}
+.course-card-v:hover { box-shadow: 0 4px 20px rgba(0,0,0,.12); }
+.course-banner {
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -0.5px;
+  flex-shrink: 0;
+}
+.course-card-v .course-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+/* ── Módulo lock/play/done icons ───────────────────────────────────────────── */
+.module-status {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+.module-status.done { background: var(--green-pri); }
+.module-status.actual { background: var(--green-pri); }
+.module-status.bloqueado { background: var(--gray-300, #cfd8d3); color: var(--text-soft); }
+.module-item.bloqueado { opacity: .6; cursor: not-allowed; }
+.module-item.actual { border-color: var(--green-pri); background: var(--green-light); }
+
+.motivacion-banner {
+  background: linear-gradient(135deg, var(--green-light), var(--green-bg));
+  border: 1px solid var(--green-pri);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+.motivacion-banner .mascota { width: 52px; height: 52px; flex-shrink: 0; color: var(--green-pri); }
+
+.certificado-mini {
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  color: #fff;
+  text-align: center;
+}
+
 .course-card {
   background: var(--white);
   border: 1px solid var(--bd);
@@ -630,6 +790,74 @@ h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
 }
 .step.done .step-num { background: var(--green-pri); color: #0f2a10; }
 .step.active .step-num { background: var(--green-dark); color: var(--white); }
+
+/* ── Iconos SVG en nav ─────────────────────────────────────────────────────── */
+.nav-item .icon svg { vertical-align: middle; }
+.nav-item.active .icon svg { stroke: #0f2a10; }
+.btn-logout { display: flex; align-items: center; gap: 8px; }
+.btn-logout svg { flex-shrink: 0; }
+
+/* ── FAQ acordeón ──────────────────────────────────────────────────────────── */
+details summary::-webkit-details-marker { display: none; }
+details[open] .faq-arrow { transform: rotate(90deg); }
+.faq-arrow { transition: transform .2s; display: inline-flex; }
+.faq-summary:hover { background: var(--gray-100); }
+
+/* ── Modal overlay ─────────────────────────────────────────────────────────── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+
+/* ── Búsqueda en usuarios/docs ─────────────────────────────────────────────── */
+.search-bar svg { flex-shrink: 0; color: var(--text-soft); }
+
+/* ── Skeletons de carga ────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skel {
+  background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: 6px;
+}
+.skel-line  { height: 14px; border-radius: 4px; margin-bottom: 4px; }
+.skel-block { height: 120px; border-radius: 10px; }
+.skel-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; }
+.skel-thumb  { width: 72px; height: 72px; border-radius: 12px; flex-shrink: 0; }
+.skel-wrap   { display: flex; flex-direction: column; gap: 0; }
+.skel-row    { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--bd); }
+.skel-kpi    { min-height: 90px; }
+.skel-course-card { display: flex; gap: 14px; align-items: center; padding: 16px; border-bottom: 1px solid var(--bd); }
+
+/* ── Topbar (dark mode + notificaciones) ───────────────────────────────────── */
+#topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 6px 24px;
+  background: var(--white);
+  border-bottom: 1px solid var(--bd);
+  min-height: 44px;
+}
+.topbar-btn {
+  width: 34px; height: 34px;
+  border: none; border-radius: 8px;
+  background: var(--gray-100);
+  color: var(--text-soft);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, color .15s;
+  position: relative;
+}
+.topbar-btn:hover { background: var(--gray-200); color: var(--text); }
+.notif-badge {
+  position: absolute; top: 4px; right: 4px;
+  width: 8px; height: 8px;
+  background: var(--danger);
+  border-radius: 50%;
+  border: 2px solid var(--white);
+}
 
 /* ── Responsive ────────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {

@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .db import SessionLocal
-from .models import DocumentoModel, UsuarioModel
+from .models import UsuarioModel
 from .security import hashear
 
 JEFES = [("yukary", "Yukary Huerta"), ("carlos", "Carlos De La Cruz")]
@@ -41,13 +41,8 @@ def sembrar(session: Session, password: str = "admin2026") -> bool:
     if session.scalar(select(func.count()).select_from(UsuarioModel)):
         return False
     clave = hashear(password)
-    usuarios = [UsuarioModel(username=u, nombre=n, password_hash=clave) for u, n in JEFES]
+    usuarios = [UsuarioModel(username=u, nombre=n, password_hash=clave, rol="admin") for u, n in JEFES]
     session.add_all(usuarios)
-    session.flush()
-    for nombre, contenido in DOCUMENTOS:
-        session.add(
-            DocumentoModel(nombre=nombre, contenido=contenido, usuario_id=usuarios[0].id)
-        )
     session.commit()
     return True
 

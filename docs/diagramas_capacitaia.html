@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>CapacitaIA — Avance de Proyecto</title>
+<style>
+  @page { size: A4; margin: 1.5cm 1.8cm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 11px; color: #111; background: #fff; }
+
+  /* PORTADA */
+  .portada {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 26cm; text-align: center; page-break-after: always;
+  }
+  .portada .logo {
+    font-size: 48px; font-weight: 900; letter-spacing: -1px;
+    color: #1a3a2a; margin-bottom: 8px;
+  }
+  .portada .logo span { color: #4caf50; }
+  .portada .sub { font-size: 16px; color: #555; margin-bottom: 48px; }
+  .portada h1 { font-size: 26px; color: #1a3a2a; margin-bottom: 12px; }
+  .portada p { font-size: 13px; color: #666; }
+  .portada .meta { margin-top: 60px; border-top: 2px solid #4caf50; padding-top: 20px; width: 80%; }
+  .portada .meta table { width: 100%; border-collapse: collapse; }
+  .portada .meta td { padding: 6px 12px; text-align: left; font-size: 12px; }
+  .portada .meta td:first-child { font-weight: bold; color: #1a3a2a; width: 40%; }
+
+  /* SECCIONES */
+  .seccion { page-break-before: always; }
+  h2 { font-size: 16px; color: #1a3a2a; border-bottom: 2px solid #4caf50;
+       padding-bottom: 6px; margin-bottom: 14px; margin-top: 20px; }
+  h3 { font-size: 13px; color: #1a3a2a; margin: 16px 0 8px; display: flex; align-items: center; gap: 8px; }
+
+  /* LEYENDA */
+  .leyenda { display: flex; gap: 20px; margin-bottom: 14px; flex-wrap: wrap; }
+  .ley { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #444; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* GRID ENTIDADES */
+  .er-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .er-grid-2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+
+  .entidad { border: 1.5px solid #ccc; border-radius: 6px; overflow: hidden; font-size: 10px; }
+  .entidad.mysql { border-top: 3px solid #2563eb; }
+  .entidad.mongo { border-top: 3px solid #16a34a; }
+
+  .ent-head {
+    background: #f0f4f8; padding: 5px 8px; font-weight: bold; font-size: 11px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #ddd;
+  }
+  .badge-db {
+    font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 3px;
+  }
+  .badge-db.mysql { background: #dbeafe; color: #2563eb; }
+  .badge-db.mongo { background: #dcfce7; color: #16a34a; }
+
+  .ent-body { padding: 4px 0; }
+  .campo { display: flex; align-items: center; gap: 4px; padding: 2px 8px; border-bottom: 1px solid #f0f0f0; }
+  .campo:last-child { border-bottom: none; }
+  .cn { font-family: 'Courier New', monospace; font-size: 9.5px; min-width: 100px; color: #222; }
+  .ct { font-size: 9px; color: #666; flex: 1; }
+  .pk { font-size: 8px; font-weight: bold; background: #fee2e2; color: #dc2626; padding: 1px 4px; border-radius: 2px; }
+  .fk { font-size: 8px; font-weight: bold; background: #f3e8ff; color: #9333ea; padding: 1px 4px; border-radius: 2px; }
+
+  /* RELACIONES */
+  .relaciones { margin-top: 12px; }
+  .rel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid #ddd; border-radius: 6px; overflow: hidden; }
+  .rel-item { padding: 5px 10px; border-bottom: 1px solid #eee; font-size: 10px; display: flex; gap: 8px; }
+  .rel-item:nth-child(odd) { background: #fafafa; }
+  .rel-arrow { color: #4caf50; font-weight: bold; flex-shrink: 0; }
+  .rel-desc strong { font-family: 'Courier New', monospace; font-size: 9px; }
+  .rel-desc small { color: #888; display: block; font-size: 9px; }
+
+  /* DICCIONARIO */
+  .dict-bloque { margin-bottom: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 4px; }
+  thead tr { background: #1a3a2a; color: #fff; }
+  th { padding: 5px 8px; text-align: left; font-size: 9.5px; font-weight: bold; }
+  td { padding: 4px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  td:first-child { font-family: 'Courier New', monospace; font-size: 9px; }
+  .pill { font-size: 8px; font-weight: bold; padding: 1px 6px; border-radius: 10px; white-space: nowrap; }
+  .pill.mysql { background: #dbeafe; color: #2563eb; }
+  .pill.mongo { background: #dcfce7; color: #16a34a; }
+  .req { color: #dc2626; font-weight: bold; }
+  .opt { color: #888; }
+
+  /* ÁRBOL DE DIRECTORIOS */
+  .tree {
+    background: #1a1a1a; color: #d4d4d4; font-family: 'Courier New', monospace;
+    font-size: 9px; line-height: 1.5; padding: 12px 14px; border-radius: 6px;
+    white-space: pre; overflow-x: auto; margin-bottom: 10px;
+  }
+
+  @media print {
+    .portada { min-height: 26cm; }
+    .seccion { page-break-before: always; }
+    .dict-bloque { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ PORTADA ══════════════════════════════════════════════════════════ -->
+<div class="portada">
+  <div class="logo">Capacita<span>IA</span></div>
+  <div class="sub">Tu conocimiento, en buenas manos</div>
+  <h1>Avance de Proyecto</h1>
+  <p>Arquitectura, Diseño de la Aplicación, Diseño de la API y Diseño de Base de Datos</p>
+  <div class="meta">
+    <table>
+      <tr><td>Proyecto</td><td>Plataforma de Capacitación Empresarial con IA</td></tr>
+      <tr><td>Repositorio</td><td>github.com/abisai-77/Capacita-IA</td></tr>
+      <tr><td>Arquitectura BD</td><td>MySQL 8.4 (datos relacionales) + MongoDB (documentos, Atlas en producción)</td></tr>
+      <tr><td>Backend</td><td>FastAPI + SQLAlchemy + PyMongo</td></tr>
+      <tr><td>Versión</td><td>v0.2 — Avance cuatrimestral</td></tr>
+      <tr><td>Fecha</td><td>Diciembre 2026</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ══ ÍNDICE ═══════════════════════════════════════════════════════════ -->
+<div class="seccion">
+  <h2>Índice</h2>
+  <table>
+    <thead><tr><th>#</th><th>Sección</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Arquitectura de la aplicación (estructura de directorios, repositorios Dev/Pre-Prod/Prod)</td></tr>
+      <tr><td>2</td><td>Diseño de la aplicación</td></tr>
+      <tr><td>3</td><td>Diseño de la API (frameworks, funcionalidades, conexiones a BD)</td></tr>
+      <tr><td>4</td><td>Diseño de Base de Datos (a. diagrama E-R, b. diccionario de datos, c. manejador de BD)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══ 1. ARQUITECTURA DE LA APLICACIÓN ═══════════════════════════════════ -->
+<div class="seccion">
+  <h2>1. Arquitectura de la aplicación</h2>
+
+  <h3>a. Estructura de directorios</h3>
+  <div class="tree">
+Capacita-IA/
+├── app/
+│   ├── main.py                 # Punto de entrada FastAPI, monta routers y middleware de sesión
+│   ├── db.py                   # Engine y sesión de SQLAlchemy (MySQL)
+│   ├── db_mongo.py             # Cliente PyMongo + fallback en memoria si Mongo no está disponible
+│   ├── models.py                # Modelos ORM (UsuarioModel, CursoModel, ModuloModel, …)
+│   ├── schemas.py               # Esquemas Pydantic de entrada/salida (contratos de la API)
+│   ├── repository_sql.py        # Capa de acceso a datos (consultas MySQL)
+│   ├── security.py              # Hash de contraseñas (PBKDF2) y dependencia usuario_actual
+│   ├── password_policy.py       # Validación de la política de contraseñas (servidor)
+│   ├── storage.py               # Utilidades de almacenamiento de documentos
+│   ├── seed.py                  # Datos iniciales (admin, catálogo de ejemplo)
+│   ├── routers/                 # Un router por dominio, prefijo /api/*
+│   │   ├── auth.py              #   /api/auth    — login, registro, logout, cambiar contraseña
+│   │   ├── usuarios.py          #   /api/usuarios — CRUD de usuarios, perfil, progreso
+│   │   ├── cursos.py            #   /api/cursos  — cursos, módulos, evaluaciones
+│   │   ├── documentos.py        #   /api/documentos — documentos fuente (MongoDB)
+│   │   ├── chat.py              #   /api/chat    — asistente IA (RAG local)
+│   │   └── estadisticas.py      #   /api/estadisticas — métricas del dashboard
+│   ├── services/                 # Lógica de negocio desacoplada de los routers
+│   │   ├── generador.py          #   Genera módulos de curso a partir de un documento
+│   │   ├── evaluador.py          #   Genera y califica preguntas de evaluación
+│   │   └── buscador.py           #   Motor de búsqueda RAG para el chat
+│   └── static/                   # Frontend SPA (sin framework ni bundler)
+│       ├── index.html
+│       ├── css/style.css
+│       └── js/                   # Un módulo ES por vista (courses.js, chat.js, users.js, …)
+├── docs/                          # Documentación del proyecto (este archivo)
+├── requirements.txt
+└── .env                            # Variables de entorno (no se versiona)
+  </div>
+
+  <h3>b. Repositorios GitHub (Dev, Pre-Prod, Prod)</h3>
+  <p style="font-size:11px;margin-bottom:10px">
+    El proyecto vive en un único repositorio de GitHub con tres ramas de larga duración que representan
+    cada etapa del ciclo de entrega. El flujo de trabajo es: las funcionalidades se desarrollan en ramas
+    de feature que se integran a <strong>dev</strong>; cuando un conjunto de cambios está estable se
+    promueve a <strong>pre-prod</strong> para pruebas de aceptación; finalmente se fusiona a
+    <strong>main</strong>, que representa el ambiente de <strong>producción</strong>.
+  </p>
+  <table>
+    <thead><tr><th>Rama</th><th>Ambiente</th><th>Propósito</th></tr></thead>
+    <tbody>
+      <tr><td>dev</td><td>Desarrollo</td><td>Integración continua de nuevas funcionalidades</td></tr>
+      <tr><td>pre-prod</td><td>Pre-producción</td><td>Pruebas de aceptación antes de liberar a producción</td></tr>
+      <tr><td>main</td><td>Producción</td><td>Versión estable desplegada</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:10px;color:#666;margin-top:6px">Repositorio: github.com/abisai-77/Capacita-IA</p>
+</div>
+
+<!-- ══ 2. DISEÑO DE LA APLICACIÓN ══════════════════════════════════════════ -->
+<div class="seccion">
+  <h2>2. Diseño de la aplicación</h2>
+
+  <p style="font-size:11px;margin-bottom:10px">
+    CapacitaIA está organizada en capas: una interfaz de usuario tipo SPA (una sola página) escrita en
+    JavaScript puro, que consume una API REST construida con FastAPI; la API delega la lógica de negocio
+    a módulos de servicio y a una capa de repositorio, que a su vez persiste los datos en dos motores de
+    base de datos distintos según el tipo de información.
+  </p>
+
+  <div class="rel-grid" style="grid-template-columns:1fr">
+    <div class="rel-item"><span class="rel-arrow">①</span><div class="rel-desc"><strong>Presentación (frontend)</strong><br><small>SPA en JavaScript ES-modules, sin framework ni bundler — un módulo por vista (home, cursos, chat, evaluaciones, usuarios, config, ayuda)</small></div></div>
+    <div class="rel-item"><span class="rel-arrow">②</span><div class="rel-desc"><strong>API (backend)</strong><br><small>FastAPI — routers por dominio bajo /api/*, autenticación por sesión (cookie firmada) y autorización por rol (empleado / admin)</small></div></div>
+    <div class="rel-item"><span class="rel-arrow">③</span><div class="rel-desc"><strong>Lógica de negocio</strong><br><small>repository_sql.py (acceso a datos) y services/ (generación de cursos, evaluaciones y búsqueda RAG para el chat)</small></div></div>
+    <div class="rel-item"><span class="rel-arrow">④</span><div class="rel-desc"><strong>Persistencia</strong><br><small>MySQL (datos relacionales: usuarios, cursos, progreso, evaluaciones) + MongoDB (documentos fuente y mensajes del chat)</small></div></div>
+  </div>
+
+  <h3>Roles y control de acceso</h3>
+  <table>
+    <thead><tr><th>Rol</th><th>Permisos</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill mysql">empleado</span></td><td>Ver y cursar los cursos asignados a su área, presentar evaluaciones, usar el chat IA, administrar su propio perfil</td></tr>
+      <tr><td><span class="pill mongo">admin</span></td><td>Todo lo anterior, más: crear/editar/publicar cursos, subir documentos, gestionar usuarios, ver estadísticas globales</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:10px;color:#666;margin-top:6px">La verificación de rol se hace siempre en el servidor (no solo en la interfaz), lanzando HTTP 403 si un empleado intenta una acción exclusiva de administrador.</p>
+</div>
+
+<!-- ══ 3. DISEÑO DE LA API ═════════════════════════════════════════════════ -->
+<div class="seccion">
+  <h2>3. Diseño de la API</h2>
+
+  <h3>a. Frameworks y herramientas</h3>
+  <table>
+    <thead><tr><th>Herramienta</th><th>Uso en el proyecto</th></tr></thead>
+    <tbody>
+      <tr><td>FastAPI</td><td>Framework web y definición de la API REST</td></tr>
+      <tr><td>Uvicorn</td><td>Servidor ASGI que ejecuta la aplicación</td></tr>
+      <tr><td>Pydantic</td><td>Validación de datos de entrada/salida (schemas.py)</td></tr>
+      <tr><td>SQLAlchemy 2.0</td><td>ORM para MySQL (models.py, repository_sql.py)</td></tr>
+      <tr><td>PyMySQL</td><td>Driver de conexión a MySQL</td></tr>
+      <tr><td>Alembic</td><td>Migraciones de esquema de MySQL</td></tr>
+      <tr><td>PyMongo</td><td>Driver de conexión a MongoDB</td></tr>
+      <tr><td>dnspython</td><td>Resolución de URLs mongodb+srv:// (MongoDB Atlas)</td></tr>
+      <tr><td>itsdangerous</td><td>Firma de la cookie de sesión</td></tr>
+      <tr><td>cryptography</td><td>Hash de contraseñas (PBKDF2-SHA256)</td></tr>
+      <tr><td>pypdf</td><td>Extracción de texto de documentos PDF subidos</td></tr>
+      <tr><td>pytest</td><td>Pruebas automatizadas</td></tr>
+    </tbody>
+  </table>
+
+  <h3>b. Funcionalidades (endpoints)</h3>
+  <table>
+    <thead><tr><th>Método</th><th>Ruta</th><th>Función</th><th>Rol</th></tr></thead>
+    <tbody>
+      <tr><td>POST</td><td>/api/auth/registro</td><td>Crear cuenta nueva</td><td>Público</td></tr>
+      <tr><td>POST</td><td>/api/auth/login</td><td>Iniciar sesión</td><td>Público</td></tr>
+      <tr><td>POST</td><td>/api/auth/logout</td><td>Cerrar sesión</td><td>Autenticado</td></tr>
+      <tr><td>POST</td><td>/api/auth/cambiar-password</td><td>Recuperar / cambiar contraseña con usuario + contraseña actual</td><td>Público</td></tr>
+      <tr><td>GET</td><td>/api/auth/yo</td><td>Sesión activa (auto-login)</td><td>Autenticado</td></tr>
+      <tr><td>GET</td><td>/api/usuarios</td><td>Listar usuarios</td><td>Admin</td></tr>
+      <tr><td>POST</td><td>/api/usuarios</td><td>Crear usuario</td><td>Admin</td></tr>
+      <tr><td>DELETE</td><td>/api/usuarios/{uid}</td><td>Eliminar usuario</td><td>Admin</td></tr>
+      <tr><td>PATCH</td><td>/api/usuarios/yo/actualizar</td><td>Actualizar mi perfil</td><td>Autenticado</td></tr>
+      <tr><td>PATCH</td><td>/api/usuarios/yo/password</td><td>Cambiar mi contraseña</td><td>Autenticado</td></tr>
+      <tr><td>GET</td><td>/api/usuarios/progreso</td><td>Progreso de cursos del usuario</td><td>Autenticado</td></tr>
+      <tr><td>GET</td><td>/api/usuarios/evaluaciones</td><td>Historial de evaluaciones del usuario</td><td>Autenticado</td></tr>
+      <tr><td>GET</td><td>/api/cursos</td><td>Listar cursos (filtrados por área)</td><td>Autenticado</td></tr>
+      <tr><td>GET</td><td>/api/cursos/opciones/areas</td><td>Listar áreas disponibles</td><td>Admin</td></tr>
+      <tr><td>POST</td><td>/api/cursos/previsualizar</td><td>Previsualizar módulos generados de un documento</td><td>Admin</td></tr>
+      <tr><td>POST</td><td>/api/cursos</td><td>Crear curso</td><td>Admin</td></tr>
+      <tr><td>GET</td><td>/api/cursos/{id}</td><td>Detalle de un curso</td><td>Autenticado</td></tr>
+      <tr><td>POST</td><td>/api/cursos/{id}/publicar</td><td>Publicar curso</td><td>Admin</td></tr>
+      <tr><td>DELETE</td><td>/api/cursos/{id}</td><td>Eliminar curso</td><td>Admin</td></tr>
+      <tr><td>POST</td><td>/api/cursos/modulos/{id}/alternar</td><td>Marcar módulo completado/pendiente</td><td>Autenticado</td></tr>
+      <tr><td>GET</td><td>/api/cursos/{id}/evaluacion</td><td>Obtener preguntas de evaluación</td><td>Autenticado</td></tr>
+      <tr><td>POST</td><td>/api/cursos/{id}/evaluacion</td><td>Calificar evaluación (respeta intentos_max)</td><td>Autenticado</td></tr>
+      <tr><td>GET</td><td>/api/documentos</td><td>Listar documentos fuente</td><td>Admin</td></tr>
+      <tr><td>POST</td><td>/api/documentos</td><td>Subir documento (PDF/texto)</td><td>Admin</td></tr>
+      <tr><td>DELETE</td><td>/api/documentos/{id}</td><td>Eliminar documento</td><td>Admin</td></tr>
+      <tr><td>POST</td><td>/api/chat</td><td>Enviar pregunta al asistente IA</td><td>Autenticado</td></tr>
+      <tr><td>GET</td><td>/api/chat/historial</td><td>Historial de conversación</td><td>Autenticado</td></tr>
+      <tr><td>GET</td><td>/api/estadisticas</td><td>Métricas del dashboard</td><td>Admin</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:10px;color:#666;margin-top:6px">Nota: "Chat IA" y "Generar con IA" usan algoritmos heurísticos locales (búsqueda por palabras clave y segmentación de texto), no un modelo de lenguaje externo.</p>
+
+  <h3>c. Conexiones a BD</h3>
+  <p style="font-size:11px;margin-bottom:8px">Cada request obtiene sus conexiones mediante dependencias de FastAPI, configuradas por variables de entorno (.env):</p>
+  <table>
+    <thead><tr><th>Variable</th><th>Motor</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td>DATABASE_URL</td><td><span class="pill mysql">MySQL</span></td><td>Cadena SQLAlchemy (mysql+pymysql://usuario:password@host:puerto/bd); usada por db.py para crear el engine y las sesiones</td></tr>
+      <tr><td>MONGO_URL</td><td><span class="pill mongo">MongoDB</span></td><td>Cadena de conexión PyMongo; local (mongodb://localhost:27017) en desarrollo o mongodb+srv://… (MongoDB Atlas) en producción</td></tr>
+      <tr><td>MONGO_DB</td><td><span class="pill mongo">MongoDB</span></td><td>Nombre de la base de datos dentro del clúster de Mongo</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:10px;color:#666;margin-top:6px">Si MongoDB no está disponible, db_mongo.py cae automáticamente a un almacenamiento en memoria para no bloquear el desarrollo local.</p>
+</div>
+
+<!-- ══ DIAGRAMA ER ═══════════════════════════════════════════════════════ -->
+<div class="seccion">
+  <h2>4. Diseño de Base de Datos</h2>
+  <h3>a. Diagrama Entidad-Relación</h3>
+
+  <div class="leyenda">
+    <div class="ley"><div class="dot" style="background:#2563eb"></div> MySQL / SQLite</div>
+    <div class="ley"><div class="dot" style="background:#16a34a"></div> MongoDB</div>
+    <div class="ley"><div class="dot" style="background:#dc2626"></div> PK — Clave primaria</div>
+    <div class="ley"><div class="dot" style="background:#9333ea"></div> FK — Clave foránea</div>
+  </div>
+
+  <!-- Fila 1: 4 entidades MySQL -->
+  <div class="er-grid">
+    <div class="entidad mysql">
+      <div class="ent-head">👤 usuarios <span class="badge-db mysql">MySQL</span></div>
+      <div class="ent-body">
+        <div class="campo"><span class="cn">id</span><span class="ct">INT</span><span class="pk">PK</span></div>
+        <div class="campo"><span class="cn">username</span><span class="ct">VARCHAR(20)</span></div>
+        <div class="campo"><span class="cn">nombre</span><span class="ct">VARCHAR(80)</span></div>
+        <div class="campo"><span class="cn">email</span><span class="ct">VARCHAR(120)</span></div>
+        <div class="campo"><span class="cn">area</span><span class="ct">VARCHAR(60)</span></div>
+        <div class="campo"><span class="cn">rol</span><span class="ct">VARCHAR(20)</span></div>
+        <div class="campo"><span class="cn">password_hash</span><span class="ct">VARCHAR(255)</span></div>
+        <div class="campo"><span class="cn">activo</span><span class="ct">BOOLEAN</span></div>
+        <div class="campo"><span class="cn">creado</span><span class="ct">DATETIME TZ</span></div>
+      </div>
+    </div>
+    <div class="entidad mysql">
+      <div class="ent-head">🎓 cursos <span class="badge-db mysql">MySQL</span></div>
+      <div class="ent-body">
+        <div class="campo"><span class="cn">id</span><span class="ct">INT</span><span class="pk">PK</span></div>
+        <div class="campo"><span class="cn">titulo</span><span class="ct">VARCHAR(100)</span></div>
+        <div class="campo"><span class="cn">descripcion</span><span class="ct">VARCHAR(500)</span></div>
+        <div class="campo"><span class="cn">categoria</span><span class="ct">VARCHAR(40)</span></div>
+        <div class="campo"><span class="cn">nivel</span><span class="ct">VARCHAR(20)</span></div>
+        <div class="campo"><span class="cn">documento_mongo_id</span><span class="ct">VARCHAR(32)</span></div>
+        <div class="campo"><span class="cn">usuario_id</span><span class="ct">INT</span><span class="fk">FK</span></div>
+        <div class="campo"><span class="cn">publicado</span><span class="ct">BOOLEAN</span></div>
+        <div class="campo"><span class="cn">creado</span><span class="ct">DATETIME TZ</span></div>
+      </div>
+    </div>
+    <div class="entidad mysql">
+      <div class="ent-head">📖 modulos <span class="badge-db mysql">MySQL</span></div>
+      <div class="ent-body">
+        <div class="campo"><span class="cn">id</span><span class="ct">INT</span><span class="pk">PK</span></div>
+        <div class="campo"><span class="cn">curso_id</span><span class="ct">INT</span><span class="fk">FK</span></div>
+        <div class="campo"><span class="cn">posicion</span><span class="ct">INT</span></div>
+        <div class="campo"><span class="cn">titulo</span><span class="ct">VARCHAR(200)</span></div>
+        <div class="campo"><span class="cn">cuerpo</span><span class="ct">TEXT</span></div>
+        <div class="campo"><span class="cn">duracion_min</span><span class="ct">INT</span></div>
+      </div>
+    </div>
+    <div class="entidad mysql">
+      <div class="ent-head">✅ progresos <span class="badge-db mysql">MySQL</span></div>
+      <div class="ent-body">
+        <div class="campo"><span class="cn">usuario_id</span><span class="ct">INT</span><span class="pk">PK</span><span class="fk">FK</span></div>
+        <div class="campo"><span class="cn">modulo_id</span><span class="ct">INT</span><span class="pk">PK</span><span class="fk">FK</span></div>
+        <div class="campo"><span class="cn">completado</span><span class="ct">DATETIME TZ</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fila 2: 3 entidades MySQL + 2 MongoDB -->
+  <div class="er-grid">
+    <div class="entidad mysql">
+      <div class="ent-head">📋 asignaciones <span class="badge-db mysql">MySQL</span></div>
+      <div class="ent-body">
+        <div class="campo"><span class="cn">id</span><span class="ct">INT</span><span class="pk">PK</span></div>
+        <div class="campo"><span class="cn">curso_id</span><span class="ct">INT</span><span class="fk">FK</span></div>
+        <div class="campo"><span class="cn">usuario_id</span><span class="ct">INT</span><span class="fk">FK</span></div>
+        <div class="campo"><span class="cn">todos</span><span class="ct">BOOLEAN</span></div>
+      </div>
+    </div>
+    <div class="entidad mysql">
+      <div class="ent-head">📝 evaluaciones <span class="badge-db mysql">MySQL</span></div>
+      <div class="ent-body">
+        <div class="campo"><span class="cn">id</span><span class="ct">INT</span><span class="pk">PK</span></div>
+        <div class="campo"><span class="cn">curso_id</span><span class="ct">INT</span><span class="fk">FK</span></div>
+        <div class="campo"><span class="cn">usuario_id</span><span class="ct">INT</span><span class="fk">FK</span></div>
+        <div class="campo"><span class="cn">puntaje</span><span class="ct">INT</span></div>
+        <div class="campo"><span class="cn">aprobado</span><span class="ct">BOOLEAN</span></div>
+        <div class="campo"><span class="cn">intento</span><span class="ct">INT</span></div>
+        <div class="campo"><span class="cn">realizada</span><span class="ct">DATETIME TZ</span></div>
+      </div>
+    </div>
+    <div class="entidad mysql">
+      <div class="ent-head">📅 actividad <span class="badge-db mysql">MySQL</span></div>
+      <div class="ent-body">
+        <div class="campo"><span class="cn">id</span><span class="ct">INT</span><span class="pk">PK</span></div>
+        <div class="campo"><span class="cn">icono</span><span class="ct">VARCHAR(8)</span></div>
+        <div class="campo"><span class="cn">texto</span><span class="ct">VARCHAR(255)</span></div>
+        <div class="campo"><span class="cn">usuario_id</span><span class="ct">INT</span><span class="fk">FK</span></div>
+        <div class="campo"><span class="cn">creada</span><span class="ct">DATETIME TZ</span></div>
+      </div>
+    </div>
+    <div class="entidad mongo">
+      <div class="ent-head">📄 documentos <span class="badge-db mongo">Mongo</span></div>
+      <div class="ent-body">
+        <div class="campo"><span class="cn">_id</span><span class="ct">ObjectId</span><span class="pk">PK</span></div>
+        <div class="campo"><span class="cn">nombre</span><span class="ct">String</span></div>
+        <div class="campo"><span class="cn">categoria</span><span class="ct">String</span></div>
+        <div class="campo"><span class="cn">tamanio</span><span class="ct">Int32</span></div>
+        <div class="campo"><span class="cn">contenido</span><span class="ct">String</span></div>
+        <div class="campo"><span class="cn">subido_en</span><span class="ct">Date</span></div>
+        <div class="campo"><span class="cn">usuario_id</span><span class="ct">Int32</span><span class="fk">ref</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MongoDB mensajes_chat -->
+  <div style="max-width:220px;">
+    <div class="entidad mongo">
+      <div class="ent-head">💬 mensajes_chat <span class="badge-db mongo">Mongo</span></div>
+      <div class="ent-body">
+        <div class="campo"><span class="cn">_id</span><span class="ct">ObjectId</span><span class="pk">PK</span></div>
+        <div class="campo"><span class="cn">usuario_id</span><span class="ct">Int32</span><span class="fk">ref</span></div>
+        <div class="campo"><span class="cn">pregunta</span><span class="ct">String</span></div>
+        <div class="campo"><span class="cn">respuesta</span><span class="ct">String</span></div>
+        <div class="campo"><span class="cn">creado_en</span><span class="ct">Date</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Relaciones -->
+  <div class="relaciones">
+    <h3>Relaciones entre entidades</h3>
+    <div class="rel-grid">
+      <div class="rel-item"><span class="rel-arrow">→</span><div class="rel-desc"><strong>cursos.usuario_id → usuarios.id</strong><small>SET NULL al borrar usuario</small></div></div>
+      <div class="rel-item"><span class="rel-arrow">→</span><div class="rel-desc"><strong>modulos.curso_id → cursos.id</strong><small>CASCADE al borrar curso</small></div></div>
+      <div class="rel-item"><span class="rel-arrow">→</span><div class="rel-desc"><strong>progresos.usuario_id → usuarios.id</strong><small>CASCADE — clave compuesta</small></div></div>
+      <div class="rel-item"><span class="rel-arrow">→</span><div class="rel-desc"><strong>progresos.modulo_id → modulos.id</strong><small>CASCADE — clave compuesta</small></div></div>
+      <div class="rel-item"><span class="rel-arrow">→</span><div class="rel-desc"><strong>asignaciones.curso_id → cursos.id</strong><small>CASCADE al borrar curso</small></div></div>
+      <div class="rel-item"><span class="rel-arrow">→</span><div class="rel-desc"><strong>asignaciones.usuario_id → usuarios.id</strong><small>CASCADE — nullable (asign. global)</small></div></div>
+      <div class="rel-item"><span class="rel-arrow">→</span><div class="rel-desc"><strong>evaluaciones.curso_id → cursos.id</strong><small>CASCADE al borrar curso</small></div></div>
+      <div class="rel-item"><span class="rel-arrow">→</span><div class="rel-desc"><strong>evaluaciones.usuario_id → usuarios.id</strong><small>CASCADE al borrar usuario</small></div></div>
+      <div class="rel-item"><span class="rel-arrow">→</span><div class="rel-desc"><strong>actividad.usuario_id → usuarios.id</strong><small>SET NULL al borrar usuario</small></div></div>
+      <div class="rel-item"><span class="rel-arrow">↗</span><div class="rel-desc"><strong>cursos.documento_mongo_id → docs._id</strong><small>Referencia lógica cross-DB</small></div></div>
+      <div class="rel-item"><span class="rel-arrow">↗</span><div class="rel-desc"><strong>mensajes_chat.usuario_id → usuarios.id</strong><small>Referencia lógica cross-DB</small></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DICCIONARIO ═══════════════════════════════════════════════════════ -->
+<div class="seccion">
+  <h2>4. Diseño de Base de Datos (cont.)</h2>
+  <h3>b. Diccionario de Datos</h3>
+
+  <!-- usuarios -->
+  <div class="dict-bloque">
+    <h3>👤 usuarios &nbsp;<span class="pill mysql">MySQL</span></h3>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Restricción</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td>INT</td><td class="req">NO</td><td>PK · AUTO_INCREMENT</td><td>Identificador único del usuario</td></tr>
+        <tr><td>username</td><td>VARCHAR(20)</td><td class="req">NO</td><td>UNIQUE · INDEX</td><td>Nombre de usuario para inicio de sesión</td></tr>
+        <tr><td>nombre</td><td>VARCHAR(80)</td><td class="req">NO</td><td>—</td><td>Nombre completo del empleado o administrador</td></tr>
+        <tr><td>email</td><td>VARCHAR(120)</td><td class="opt">SÍ</td><td>UNIQUE</td><td>Correo electrónico corporativo</td></tr>
+        <tr><td>area</td><td>VARCHAR(60)</td><td class="opt">SÍ</td><td>—</td><td>Departamento o área de la empresa</td></tr>
+        <tr><td>rol</td><td>VARCHAR(20)</td><td class="req">NO</td><td>DEFAULT 'empleado'</td><td>Rol: <em>empleado</em> o <em>admin</em></td></tr>
+        <tr><td>password_hash</td><td>VARCHAR(255)</td><td class="req">NO</td><td>—</td><td>Hash PBKDF2-SHA256 de la contraseña</td></tr>
+        <tr><td>activo</td><td>BOOLEAN</td><td class="req">NO</td><td>DEFAULT TRUE</td><td>Indica si la cuenta está habilitada</td></tr>
+        <tr><td>creado</td><td>DATETIME(TZ)</td><td class="req">NO</td><td>DEFAULT NOW()</td><td>Fecha y hora UTC de registro</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- cursos -->
+  <div class="dict-bloque">
+    <h3>🎓 cursos &nbsp;<span class="pill mysql">MySQL</span></h3>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Restricción</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td>INT</td><td class="req">NO</td><td>PK · AUTO_INCREMENT</td><td>Identificador único del curso</td></tr>
+        <tr><td>titulo</td><td>VARCHAR(100)</td><td class="req">NO</td><td>—</td><td>Nombre del curso generado por IA o por el admin</td></tr>
+        <tr><td>descripcion</td><td>VARCHAR(500)</td><td class="req">NO</td><td>—</td><td>Resumen del contenido del curso</td></tr>
+        <tr><td>categoria</td><td>VARCHAR(40)</td><td class="req">NO</td><td>—</td><td>Área temática (Seguridad, Ventas, etc.)</td></tr>
+        <tr><td>nivel</td><td>VARCHAR(20)</td><td class="req">NO</td><td>—</td><td>Dificultad: Básico / Intermedio / Avanzado</td></tr>
+        <tr><td>documento_mongo_id</td><td>VARCHAR(32)</td><td class="opt">SÍ</td><td>—</td><td>ObjectId del documento fuente en MongoDB</td></tr>
+        <tr><td>usuario_id</td><td>INT</td><td class="opt">SÍ</td><td>FK → usuarios · SET NULL</td><td>Admin que creó el curso</td></tr>
+        <tr><td>publicado</td><td>BOOLEAN</td><td class="req">NO</td><td>DEFAULT FALSE</td><td>TRUE cuando el curso es visible para empleados</td></tr>
+        <tr><td>area_destino</td><td>VARCHAR(60)</td><td class="opt">SÍ</td><td>—</td><td>Área a la que se dirige el curso (NULL = todas las áreas)</td></tr>
+        <tr><td>intentos_max</td><td>INT</td><td class="req">NO</td><td>DEFAULT 0</td><td>Máximo de intentos de evaluación permitidos (0 = sin límite)</td></tr>
+        <tr><td>creado</td><td>DATETIME(TZ)</td><td class="req">NO</td><td>DEFAULT NOW()</td><td>Fecha y hora UTC de creación</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- modulos -->
+  <div class="dict-bloque">
+    <h3>📖 modulos &nbsp;<span class="pill mysql">MySQL</span></h3>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Restricción</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td>INT</td><td class="req">NO</td><td>PK · AUTO_INCREMENT</td><td>Identificador único del módulo</td></tr>
+        <tr><td>curso_id</td><td>INT</td><td class="req">NO</td><td>FK → cursos · CASCADE</td><td>Curso al que pertenece</td></tr>
+        <tr><td>posicion</td><td>INT</td><td class="req">NO</td><td>—</td><td>Orden dentro del curso (1, 2, 3…)</td></tr>
+        <tr><td>titulo</td><td>VARCHAR(200)</td><td class="req">NO</td><td>—</td><td>Título del módulo</td></tr>
+        <tr><td>cuerpo</td><td>TEXT</td><td class="req">NO</td><td>—</td><td>Contenido completo del módulo en texto plano</td></tr>
+        <tr><td>duracion_min</td><td>INT</td><td class="req">NO</td><td>DEFAULT 10</td><td>Tiempo estimado de estudio en minutos</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- progresos -->
+  <div class="dict-bloque">
+    <h3>✅ progresos &nbsp;<span class="pill mysql">MySQL</span></h3>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Restricción</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>usuario_id</td><td>INT</td><td class="req">NO</td><td>PK · FK → usuarios · CASCADE</td><td>Usuario que completó el módulo</td></tr>
+        <tr><td>modulo_id</td><td>INT</td><td class="req">NO</td><td>PK · FK → modulos · CASCADE</td><td>Módulo completado (clave compuesta)</td></tr>
+        <tr><td>completado</td><td>DATETIME(TZ)</td><td class="opt">SÍ</td><td>—</td><td>Fecha y hora UTC de completado</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- asignaciones -->
+  <div class="dict-bloque">
+    <h3>📋 asignaciones &nbsp;<span class="pill mysql">MySQL</span></h3>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Restricción</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td>INT</td><td class="req">NO</td><td>PK · AUTO_INCREMENT</td><td>Identificador único de la asignación</td></tr>
+        <tr><td>curso_id</td><td>INT</td><td class="req">NO</td><td>FK → cursos · CASCADE</td><td>Curso asignado</td></tr>
+        <tr><td>usuario_id</td><td>INT</td><td class="opt">SÍ</td><td>FK → usuarios · CASCADE</td><td>Usuario específico (NULL si todos=TRUE)</td></tr>
+        <tr><td>todos</td><td>BOOLEAN</td><td class="req">NO</td><td>DEFAULT FALSE</td><td>TRUE = asignado a todos los empleados</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- evaluaciones -->
+  <div class="dict-bloque">
+    <h3>📝 evaluaciones &nbsp;<span class="pill mysql">MySQL</span></h3>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Restricción</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td>INT</td><td class="req">NO</td><td>PK · AUTO_INCREMENT</td><td>Identificador único del resultado</td></tr>
+        <tr><td>curso_id</td><td>INT</td><td class="req">NO</td><td>FK → cursos · CASCADE</td><td>Curso evaluado</td></tr>
+        <tr><td>usuario_id</td><td>INT</td><td class="req">NO</td><td>FK → usuarios · CASCADE</td><td>Usuario que realizó la evaluación</td></tr>
+        <tr><td>puntaje</td><td>INT</td><td class="req">NO</td><td>DEFAULT 0</td><td>Puntaje obtenido (0 – 100)</td></tr>
+        <tr><td>aprobado</td><td>BOOLEAN</td><td class="req">NO</td><td>DEFAULT FALSE</td><td>TRUE si puntaje ≥ 70</td></tr>
+        <tr><td>intento</td><td>INT</td><td class="req">NO</td><td>DEFAULT 1</td><td>Número de intento (incrementa en cada repetición)</td></tr>
+        <tr><td>realizada</td><td>DATETIME(TZ)</td><td class="req">NO</td><td>DEFAULT NOW()</td><td>Fecha y hora UTC de realización</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- actividad -->
+  <div class="dict-bloque">
+    <h3>📅 actividad &nbsp;<span class="pill mysql">MySQL</span></h3>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Restricción</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td>INT</td><td class="req">NO</td><td>PK · AUTO_INCREMENT</td><td>Identificador único del evento</td></tr>
+        <tr><td>icono</td><td>VARCHAR(8)</td><td class="req">NO</td><td>—</td><td>Emoji representativo de la acción</td></tr>
+        <tr><td>texto</td><td>VARCHAR(255)</td><td class="req">NO</td><td>—</td><td>Descripción del evento registrado</td></tr>
+        <tr><td>usuario_id</td><td>INT</td><td class="opt">SÍ</td><td>FK → usuarios · SET NULL</td><td>Usuario que generó la actividad</td></tr>
+        <tr><td>creada</td><td>DATETIME(TZ)</td><td class="req">NO</td><td>DEFAULT NOW()</td><td>Fecha y hora UTC del evento</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- documentos MongoDB -->
+  <div class="dict-bloque">
+    <h3>📄 documentos &nbsp;<span class="pill mongo">MongoDB</span></h3>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo BSON</th><th>Requerido</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>_id</td><td>ObjectId</td><td class="req">SÍ</td><td>Clave primaria generada automáticamente por MongoDB</td></tr>
+        <tr><td>nombre</td><td>String</td><td class="req">SÍ</td><td>Nombre original del archivo subido</td></tr>
+        <tr><td>categoria</td><td>String</td><td class="req">SÍ</td><td>Categoría temática del documento</td></tr>
+        <tr><td>tamanio</td><td>Int32</td><td class="req">SÍ</td><td>Tamaño del archivo en bytes</td></tr>
+        <tr><td>contenido</td><td>String</td><td class="req">SÍ</td><td>Texto extraído para búsqueda RAG en el chat IA</td></tr>
+        <tr><td>subido_en</td><td>Date</td><td class="req">SÍ</td><td>Fecha y hora UTC de carga</td></tr>
+        <tr><td>usuario_id</td><td>Int32</td><td class="req">SÍ</td><td>ID del admin que subió el documento (referencia → MySQL)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- mensajes_chat MongoDB -->
+  <div class="dict-bloque">
+    <h3>💬 mensajes_chat &nbsp;<span class="pill mongo">MongoDB</span></h3>
+    <table>
+      <thead><tr><th>Campo</th><th>Tipo BSON</th><th>Requerido</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>_id</td><td>ObjectId</td><td class="req">SÍ</td><td>Clave primaria generada automáticamente por MongoDB</td></tr>
+        <tr><td>usuario_id</td><td>Int32</td><td class="req">SÍ</td><td>ID del usuario que realizó la pregunta (referencia → MySQL)</td></tr>
+        <tr><td>pregunta</td><td>String</td><td class="req">SÍ</td><td>Texto de la pregunta enviada al asistente IA</td></tr>
+        <tr><td>respuesta</td><td>String</td><td class="req">SÍ</td><td>Respuesta generada por el motor RAG (buscador.py)</td></tr>
+        <tr><td>creado_en</td><td>Date</td><td class="req">SÍ</td><td>Fecha y hora UTC del intercambio</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ══ MANEJADOR DE BD ═══════════════════════════════════════════════════ -->
+<div class="seccion">
+  <h2>4. Diseño de Base de Datos (cont.)</h2>
+  <h3>c. Manejador de BD</h3>
+  <p style="font-size:11px;margin-bottom:10px">
+    El sistema usa dos motores distintos según el tipo de dato: uno relacional para la información
+    estructurada y transaccional, y uno de documentos para contenido no estructurado (texto largo,
+    historial de chat).
+  </p>
+
+  <div class="er-grid-2">
+    <div class="entidad mysql">
+      <div class="ent-head">🐬 MySQL <span class="badge-db mysql">Relacional</span></div>
+      <div class="ent-body" style="padding:8px">
+        <div style="font-size:10px;line-height:1.7">
+          <strong>Motor:</strong> MySQL 8.4<br>
+          <strong>Herramienta de administración:</strong> MySQL Workbench<br>
+          <strong>Driver Python:</strong> PyMySQL<br>
+          <strong>Acceso:</strong> ORM SQLAlchemy 2.0 (app/models.py, app/db.py)<br>
+          <strong>Migraciones:</strong> Alembic<br>
+          <strong>Usado para:</strong> usuarios, cursos, módulos, progresos, asignaciones, evaluaciones, actividad
+        </div>
+      </div>
+    </div>
+    <div class="entidad mongo">
+      <div class="ent-head">🍃 MongoDB <span class="badge-db mongo">Documentos</span></div>
+      <div class="ent-body" style="padding:8px">
+        <div style="font-size:10px;line-height:1.7">
+          <strong>Motor:</strong> MongoDB (local en desarrollo, Atlas — nube administrada — en producción)<br>
+          <strong>Herramienta de administración:</strong> MongoDB Compass / Atlas UI<br>
+          <strong>Driver Python:</strong> PyMongo + dnspython (conexión mongodb+srv:// de Atlas)<br>
+          <strong>Acceso:</strong> app/db_mongo.py, con respaldo en memoria si no hay conexión<br>
+          <strong>Usado para:</strong> documentos fuente subidos por el admin, mensajes del chat IA
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Configuración por entorno (.env)</h3>
+  <table>
+    <thead><tr><th>Variable</th><th>Ejemplo en desarrollo</th><th>Ejemplo en producción</th></tr></thead>
+    <tbody>
+      <tr><td>DATABASE_URL</td><td>mysql+pymysql://usuario:pass@localhost:3306/capacitaia</td><td>mysql+pymysql://usuario:pass@host-remoto:3306/capacitaia</td></tr>
+      <tr><td>MONGO_URL</td><td>mongodb://localhost:27017</td><td>mongodb+srv://usuario:pass@cluster.mongodb.net/</td></tr>
+      <tr><td>MONGO_DB</td><td>capacitaia_docs</td><td>capacitaia_docs</td></tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

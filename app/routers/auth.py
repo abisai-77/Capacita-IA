@@ -2,8 +2,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
+from ..password_policy import validar_password
 from ..repository_sql import SqlRepository, get_repo
-from ..schemas import LoginIn, RegistroIn, UsuarioOut
+from ..schemas import LoginIn, RecuperarPasswordIn, RegistroIn, UsuarioOut
 from ..security import Usuario, hashear, verificar
 
 router = APIRouter(prefix="/api/auth", tags=["Autenticación"])
@@ -43,6 +44,20 @@ def registrarse(data: RegistroIn, request: Request, repo: Repo) -> UsuarioOut:
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def cerrar_sesion(request: Request) -> Response:
     request.session.clear()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/cambiar-password", status_code=status.HTTP_204_NO_CONTENT)
+def cambiar_password_publico(data: RecuperarPasswordIn, repo: Repo) -> Response:
+    """Permite cambiar la contraseña desde la pantalla de login, sin sesión activa,
+    verificando la contraseña actual (no es un "olvidé mi contraseña" por correo)."""
+    usuario = repo.obtener_por_username(data.username)
+    if usuario is None or not verificar(data.actual, usuario.password_hash):
+        raise HTTPException(status_code=401, detail="Usuario o contraseña actual incorrectos")
+    errores = validar_password(data.nueva, usuario.username, usuario.email)
+    if errores:
+        raise HTTPException(status_code=422, detail="; ".join(errores))
+    repo.cambiar_password(usuario.id, hashear(data.nueva))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

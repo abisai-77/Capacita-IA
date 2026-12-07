@@ -54,19 +54,48 @@ class SqlRepository:
     def listar_usuarios(self) -> list[UsuarioModel]:
         return list(self._s.scalars(select(UsuarioModel).order_by(UsuarioModel.id)))
 
+    def eliminar_usuario(self, uid: int) -> bool:
+        u = self._s.get(UsuarioModel, uid)
+        if not u:
+            return False
+        self._s.delete(u)
+        self._s.commit()
+        return True
+
+    def actualizar_perfil(self, usuario_id: int, nombre: str, email: str | None, area: str | None) -> UsuarioModel:
+        u = self._s.get(UsuarioModel, usuario_id)
+        u.nombre = nombre
+        u.email = email or None
+        u.area = area or None
+        self._s.commit()
+        self._s.refresh(u)
+        return u
+
+    def cambiar_password(self, usuario_id: int, password_hash: str) -> None:
+        u = self._s.get(UsuarioModel, usuario_id)
+        u.password_hash = password_hash
+        self._s.commit()
+
     # ── Cursos ──────────────────────────────────────────────────────────────────
 
-    def listar_cursos(self, usuario_id: int, limit: int = 50, offset: int = 0) -> list[CursoOut]:
+    def listar_cursos(
+        self, usuario_id: int, limit: int = 50, offset: int = 0, area: str | None = None
+    ) -> list[CursoOut]:
+        query = select(CursoModel).where(CursoModel.publicado == True)  # noqa: E712
+        if area:
+            query = query.where((CursoModel.area_destino.is_(None)) | (CursoModel.area_destino == area))
+        else:
+            query = query.where(CursoModel.area_destino.is_(None))
         rows = list(
-            self._s.scalars(
-                select(CursoModel)
-                .where(CursoModel.publicado == True)  # noqa: E712
-                .order_by(CursoModel.creado.desc())
-                .limit(limit)
-                .offset(offset)
-            )
+            self._s.scalars(query.order_by(CursoModel.creado.desc()).limit(limit).offset(offset))
         )
         return [CursoOut.model_validate(r) for r in rows]
+
+    def listar_areas(self) -> list[str]:
+        rows = self._s.scalars(
+            select(UsuarioModel.area).where(UsuarioModel.area.is_not(None)).distinct()
+        )
+        return sorted({r for r in rows if r})
 
     def listar_todos_cursos(self, limit: int = 100, offset: int = 0) -> list[CursoOut]:
         rows = list(
@@ -84,6 +113,8 @@ class SqlRepository:
             nivel=data.nivel,
             documento_mongo_id=data.documento_mongo_id,
             usuario_id=usuario_id,
+            area_destino=data.area_destino or None,
+            intentos_max=max(0, data.intentos_max),
         )
         self._s.add(curso)
         self._s.flush()
@@ -130,6 +161,13 @@ class SqlRepository:
             **CursoOut.model_validate(curso).model_dump(),
             modulos=modulos_out,
             progreso_pct=pct,
+        )
+
+    def obtener_modulos_curso(self, curso_id: int) -> list[ModuloModel]:
+        return list(
+            self._s.scalars(
+                select(ModuloModel).where(ModuloModel.curso_id == curso_id).order_by(ModuloModel.posicion)
+            )
         )
 
     def publicar_curso(self, curso_id: int) -> bool:
@@ -207,10 +245,8 @@ class SqlRepository:
 
     # ── Evaluaciones ────────────────────────────────────────────────────────────
 
-    def registrar_evaluacion(
-        self, curso_id: int, usuario_id: int, puntaje: int, aprobado: bool
-    ) -> EvaluacionOut:
-        intento = (
+    def contar_intentos(self, curso_id: int, usuario_id: int) -> int:
+        return (
             self._s.scalar(
                 select(func.count()).where(
                     EvaluacionModel.curso_id == curso_id,
@@ -218,7 +254,23 @@ class SqlRepository:
                 )
             )
             or 0
-        ) + 1
+        )
+
+    def ya_aprobo_evaluacion(self, curso_id: int, usuario_id: int) -> bool:
+        return bool(
+            self._s.scalar(
+                select(func.count()).where(
+                    EvaluacionModel.curso_id == curso_id,
+                    EvaluacionModel.usuario_id == usuario_id,
+                    EvaluacionModel.aprobado == True,  # noqa: E712
+                )
+            )
+        )
+
+    def registrar_evaluacion(
+        self, curso_id: int, usuario_id: int, puntaje: int, aprobado: bool
+    ) -> EvaluacionOut:
+        intento = self.contar_intentos(curso_id, usuario_id) + 1
         ev = EvaluacionModel(
             curso_id=curso_id,
             usuario_id=usuario_id,
@@ -269,6 +321,41 @@ class SqlRepository:
             )
             or 0
         )
+
+    def total_evaluaciones(self, desde=None) -> int:
+        stmt = select(func.count()).select_from(EvaluacionModel)
+        if desde is not None:
+            stmt = stmt.where(EvaluacionModel.realizada >= desde)
+        return self._s.scalar(stmt) or 0
+
+    def cursos_mas_consultados(self, limit: int = 4) -> list[dict]:
+        rows = (
+            self._s.query(
+                CursoModel.id,
+                CursoModel.titulo,
+                func.count(ProgresoModel.usuario_id).label("consultas"),
+            )
+            .join(ModuloModel, ModuloModel.curso_id == CursoModel.id)
+            .outerjoin(ProgresoModel, ProgresoModel.modulo_id == ModuloModel.id)
+            .group_by(CursoModel.id, CursoModel.titulo)
+            .order_by(func.count(ProgresoModel.usuario_id).desc())
+            .limit(limit)
+            .all()
+        )
+        return [{"id": r[0], "titulo": r[1], "consultas": r[2]} for r in rows]
+
+    def uso_por_dia(self, dias: int = 7) -> dict[str, int]:
+        from datetime import datetime, timedelta
+
+        desde = datetime.utcnow() - timedelta(days=dias)
+        rows = self._s.scalars(
+            select(ActividadModel.creada).where(ActividadModel.creada >= desde)
+        ).all()
+        conteo: dict[str, int] = {}
+        for fecha in rows:
+            key = fecha.date().isoformat()
+            conteo[key] = conteo.get(key, 0) + 1
+        return conteo
 
 
 def get_repo(session: Annotated[Session, Depends(get_session)]) -> SqlRepository:

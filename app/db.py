@@ -1,8 +1,15 @@
 import os
 from collections.abc import Iterator
+from pathlib import Path
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+except ImportError:
+    pass
 
 # ── MySQL (datos estructurados: usuarios, cursos, progreso, evaluaciones) ──────
 _MYSQL_DEFAULT = "sqlite:///./capacitaia.db"  # fallback dev sin MySQL
